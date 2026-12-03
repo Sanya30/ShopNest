@@ -1,46 +1,100 @@
-import React, { useContext, useState} from 'react'
-import { AuthContext } from '../context/AuthContext';
-import {useNavigate} from 'react-router-dom'; 
-import '../styles/auth.css'
+
+import React, { useState } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
+import '../styles/auth.css';
 
 export const Register = () => {
-    const [name, setName] = useState(''); 
+    const [name, setName] = useState('');
     const [email, setEmail] = useState('');
-    const [password, setPassword] = useState(''); 
-    const {login} = useContext(AuthContext); 
-    const navigate = useNavigate(); 
+    const [password, setPassword] = useState('');
+    const [loading, setLoading] = useState(false);
 
-    const handleSubmit= async(e)=>{
-        try{
+    const navigate = useNavigate();
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+
+        try {
+            setLoading(true);
+
             const res = await fetch('/api/auth/register', {
-                method : 'POST', 
-                headers : {'Content-type':'application/json'}, 
-                body : JSON.stringify({name, email, password})
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    name,
+                    email,
+                    password
+                })
             });
 
-            const data = await res.json(); 
+            const data = await res.json();
 
-            if(res.ok){
-                alert('Registration successful, Please check your email for the OTP.'); 
-                login(data); 
-                navigate('/'); 
-            }
-          }catch(error){
-            console.error(error); 
-            }
-    }
+            if (res.ok) {
+                alert('Please check your email for the OTP.');
 
-  return (
-    <div className='auth-container'>
-        <form onSubmit={handleSubmit} className='auth-form'>
-            <h2>Register</h2>
-            <input type='text' placeholder='Full-name' value ={name} onChange={(e)=>setName(e.target.value)} required/>
-            <input type='text' placeholder='Email' value ={email} onChange={(e)=>setEmail(e.target.value)} required/>
-            <input type='text' placeholder='Password' value ={password} onChange={(e)=>setPassword(e.target.value)} required/>
-            <button type="submit" className="btn">
-            Create Account
-            </button>
-        </form>
-    </div>
-  )
-}
+                // Navigate to OTP verification page
+                navigate('/verify-otp', {
+                    state: { email }
+                });
+
+            } else {
+                alert(data.message || 'Registration failed');
+            }
+
+        } catch (error) {
+            console.error('Registration error:', error);
+            alert('Something went wrong. Please try again.');
+
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    return (
+        <div className="auth-container">
+            <form onSubmit={handleSubmit} className="auth-form">
+
+                <h2>Register</h2>
+
+                <input
+                    type="text"
+                    placeholder="Full Name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    required
+                />
+
+                <input
+                    type="email"
+                    placeholder="Email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                />
+
+                <input
+                    type="password"
+                    placeholder="Password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                />
+
+                <button
+                    type="submit"
+                    className="btn"
+                    disabled={loading}
+                >
+                    {loading ? 'Creating Account...' : 'Create Account'}
+                </button>
+
+                <p>
+                    Already have an account? <Link to="/login">Login</Link>
+                </p>
+
+            </form>
+        </div>
+    );
+};

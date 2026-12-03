@@ -1,8 +1,18 @@
-const express =require('express'); 
-const {CreatedOrder, VerifyPayment} = require("../controllers/paymentController"); 
-const router = express.Router(); 
 
-router.route('/order').post(CreatedOrder);
-router.route('/verify').post(VerifyPayment); 
+const express = require('express');
+const router = express.Router();
 
-module.exports = router; 
+const {
+    CreatedOrder,
+    VerifyPayment
+} = require('../controllers/paymentController');
+
+const { protect } = require('../middleware/authMiddleware');
+
+// Create Razorpay order – logged-in users only
+router.route('/order').post(protect, CreatedOrder);
+
+// Verify Razorpay payment – logged-in users only
+router.route('/verify').post(protect, VerifyPayment);
+
+module.exports = router;

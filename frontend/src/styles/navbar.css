@@ -1,81 +1,184 @@
 
+/* =================================
+   SHOPNEST NAVBAR
+   RED & BLACK THEME
+================================= */
+
 .Navbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 16px 8%;
-  background-color: #111827;
-  color: #ffffff;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
-  position: sticky;
-  top: 0;
-  z-index: 1000;
+    width: 100%;
+    min-height: 78px;
+    padding: 12px 5%;
+    background: #080808;
+    border-bottom: 1px solid #292929;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
 }
 
+/* Brand */
 .navbar-brand a {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-decoration: none;
-  color: #f9fafb;
-  font-size: 26px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
 }
+
 .navbar-logo {
-  width: 38px;
-  height: 38px;
-  object-fit: contain;
+    width: 155px;
+    height: 55px;
+    object-fit: contain;
+    display: block;
 }
+.brand-highlight {
+    color: #ef4444;
+}
+
+/* Navigation */
 
 .navbar-links {
-  display: flex;
-  align-items: center;
-  gap: 32px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.navbar-links li {
+    display: flex;
+    align-items: center;
 }
 
 .navbar-links a {
-  text-decoration: none;
-  color: #d1d5db;
-  font-size: 16px;
-  font-weight: 500;
-  transition: color 0.2s ease;
+    color: #d4d4d8;
+    font-size: 14px;
+    font-weight: 500;
+    transition: 0.25s ease;
+    position: relative;
 }
 
 .navbar-links a:hover {
-  color: #fbbf24;
+    color: #ef4444;
 }
 
-.Navbar a:focus-visible {
-  outline: 2px solid #fbbf24;
-  outline-offset: 5px;
-  border-radius: 3px;
+/* Red hover underline */
+
+.navbar-links a:not(.admin-nav-link):not(.login-nav-link)::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -7px;
+    width: 0;
+    height: 2px;
+    background: #dc2626;
+    transition: width 0.25s ease;
 }
 
-@media (max-width: 600px) {
-  .Navbar {
-    padding: 14px 5%;
-    flex-wrap: wrap;
-    gap: 16px;
-  }
+.navbar-links a:hover::after {
+    width: 100%;
+}
 
-  .navbar-brand a {
-    font-size: 22px;
-  }
+/* Cart */
 
-  .navbar-logo {
-    width: 32px;
-    height: 32px;
-  }
+.cart-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
 
-  .navbar-links {
-    gap: 18px;
-  }
+.cart-count {
+    min-width: 21px;
+    height: 21px;
+    padding: 0 5px;
+    border-radius: 50px;
 
-  .navbar-links a {
-    font-size: 14px;
-  }
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #dc2626;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* Admin link */
+
+.admin-nav-link {
+    color: #ef4444 !important;
+    font-weight: 700 !important;
+}
+
+/* Login */
+
+.login-nav-link {
+    background: #dc2626;
+    color: #ffffff !important;
+    padding: 9px 20px;
+    border-radius: 7px;
+    transition: 0.25s ease;
+}
+
+.login-nav-link:hover {
+    background: #b91c1c;
+}
+
+/* Logout */
+
+.btn-logout {
+    background: transparent;
+    border: 1px solid #dc2626;
+    color: #ef4444;
+
+    padding: 9px 18px;
+    border-radius: 7px;
+
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+.btn-logout:hover {
+    background: #dc2626;
+    color: #ffffff;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+    .Navbar {
+        padding: 14px 4%;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .navbar-links {
+        gap: 18px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .navbar-brand a {
+        font-size: 22px;
+    }
+}
+
+@media (max-width: 450px) {
+    .navbar-links {
+        gap: 14px;
+    }
+
+    .navbar-links a {
+        font-size: 12px;
+    }
+
+    .btn-logout {
+        padding: 7px 12px;
+    }
 }

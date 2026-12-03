@@ -1,69 +1,68 @@
-import React from 'react'
-import { Link } from 'react-router-dom'
+
+import React from 'react';
+import { Link } from 'react-router-dom';
+import '../styles/footer.css';
 
 export const Footer = () => {
-  return (
-    <footer
-      style={{
-        background: '#09090b',
-        borderTop: '1px solid rgba(255, 255, 255, 0.08)',
-        padding: '40px 20px',
-        marginTop: 'auto',
-      }}
-    >
-      <div
-        style={{
-          maxWidth: '1200px',
-          margin: '0 auto',
-          display: 'flex',
-          flexWrap: 'wrap',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: '20px',
-        }}
-      >
-        <div>
-          <h3
-            style={{
-              color: '#f97316',
-              marginBottom: '10px',
-            }}
-          >
-            ShopNest
-          </h3>
+    return (
+        <footer className="shop-footer">
 
-          <p style={{ color: '#a1a1aa', fontSize: '0.9rem' }}>
-            Premium E-Commerce Platform
-          </p>
-        </div>
+            <div className="footer-container">
 
-        <div style={{ display: 'flex', gap: '20px' }}>
-          <Link
-            to="/about"
-            style={{ color: '#a1a1aa', fontSize: '0.9rem' }}
-          >
-            About Us
-          </Link>
+                {/* Brand */}
+                <div className="footer-brand">
+                    <h2>Shop<span>Nest</span></h2>
 
-          <Link
-            to="/return"
-            style={{ color: '#a1a1aa', fontSize: '0.9rem' }}
-          >
-            Return Policy
-          </Link>
+                    <p>
+                        Your one-stop destination for quality products
+                        and an exceptional shopping experience.
+                    </p>
+                </div>
 
-          <Link
-            to="/disclaimer"
-            style={{ color: '#a1a1aa', fontSize: '0.9rem' }}
-          >
-            Disclaimer
-          </Link>
-        </div>
+                {/* Quick Links */}
+                <div className="footer-links">
+                    <h3>Quick Links</h3>
 
-        <div style={{ color: '#a1a1aa', fontSize: '0.9rem' }}>
-          &copy; {new Date().getFullYear()} ShopNest. All rights reserved.
-        </div>
-      </div>
-    </footer>
-  )
-}
+                    <Link to="/">Home</Link>
+                    <Link to="/about">About Us</Link>
+                    <Link to="/return">Return Policy</Link>
+                    <Link to="/disclaimer">Disclaimer</Link>
+                </div>
+
+                {/* Customer Support */}
+                <div className="footer-links">
+                    <h3>Customer Support</h3>
+
+                    <Link to="/profile">My Account</Link>
+                    <Link to="/orders">My Orders</Link>
+                    <Link to="/cart">Shopping Cart</Link>
+                </div>
+
+                {/* Contact */}
+                <div className="footer-contact">
+                    <h3>Stay Connected</h3>
+                    <p>Thank you for shopping with ShopNest!</p>
+
+                    <div className="footer-socials">
+                        <a href="https://www.instagram.com/" target="_blank" rel="noreferrer">
+                            Instagram
+                        </a>
+                        <a href="https://www.facebook.com/" target="_blank" rel="noreferrer">
+                            Facebook
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+            <div className="footer-bottom">
+                <p>
+                    © {new Date().getFullYear()} ShopNest.
+                    All rights reserved.
+                </p>
+                <p>Designed for a better shopping experience.</p>
+            </div>
+
+        </footer>
+    );
+};

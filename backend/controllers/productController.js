@@ -43,10 +43,11 @@ const createProduct = async(req,res)=>{
             console.log(result); 
             imageUrl = result.secure_url; 
         }
-        if(!imageUrl)
-        {
-            res.json({message : "product image required"}); 
-        }
+        if (!imageUrl) {
+      return res.status(400).json({
+       message: "Product image required"
+        });
+   }
 
         const product = await Products.create({name, description, price, category, stock, imageUrl}); 
         res.status(201).json(product); 
@@ -69,7 +70,7 @@ try{
         product.category = category || product.category; 
         product.stock = stock || product.stock;
 
-        if(req.imageUrl)
+        if(req.file)
         {
             const result = await cloudinary.uploader.upload(req.file.path); 
             console.log(result); 

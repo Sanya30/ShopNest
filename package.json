@@ -14,12 +14,17 @@
   "author": "Sanya",
   "type": "commonjs",
   "main": "index.js",
-  "scripts": {
-    "dev:server" : "cd backend && npm run dev", 
-    "dev:client" : "cd frontend && npm run start", 
-    "dev" : "concurrently \"npm run dev:server\" \"npm run dev:client\"",
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
+  
+"scripts": {
+  "dev:server": "cd backend && npm run dev",
+  "dev:client": "cd frontend && npm run start",
+  "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
+  "install-all": "npm install && npm --prefix backend install && npm --prefix frontend install",
+  "build": "npm --prefix frontend run build",
+  "seed": "npm --prefix backend run seed"
+},
+
+
   "dependencies": {
     "concurrently": "^10.0.6"
   }

@@ -3,11 +3,15 @@ require('dotenv').config();
 
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
+const fs = require('fs');
+const path = require('path');
 
 const connectDB = require('./config/db');
 const User = require('./model/User');
 const Product = require('./model/product');
+const cloudinary = require('./config/cloudinary');
 
+// Existing ShopNest users
 const users = [
     {
         name: 'Aarav Sharma',
@@ -35,6 +39,7 @@ const users = [
     }
 ];
 
+// Nine ShopNest products
 const products = [
     {
         name: 'Wireless Headphones',
@@ -42,7 +47,7 @@ const products = [
         price: 2499,
         category: 'Electronics',
         stock: 35,
-        imageUrl: 'https://placehold.co/600x400?text=Headphones',
+        imageFile: 'headphones.jpg',
         rating: 4.5,
         numReviews: 24
     },
@@ -52,7 +57,7 @@ const products = [
         price: 3299,
         category: 'Electronics',
         stock: 20,
-        imageUrl: 'https://placehold.co/600x400?text=Smart+Watch',
+        imageFile: 'smartwatch.jpg',
         rating: 4.2,
         numReviews: 18
     },
@@ -62,7 +67,7 @@ const products = [
         price: 1799,
         category: 'Electronics',
         stock: 28,
-        imageUrl: 'https://placehold.co/600x400?text=Speaker',
+        imageFile: 'speaker.jpg',
         rating: 4.3,
         numReviews: 16
     },
@@ -72,7 +77,7 @@ const products = [
         price: 2899,
         category: 'Electronics',
         stock: 15,
-        imageUrl: 'https://placehold.co/600x400?text=Keyboard',
+        imageFile: 'keyboard.jpg',
         rating: 4.6,
         numReviews: 31
     },
@@ -82,7 +87,7 @@ const products = [
         price: 1499,
         category: 'Accessories',
         stock: 40,
-        imageUrl: 'https://placehold.co/600x400?text=Backpack',
+        imageFile: 'backpack.jpg',
         rating: 4.1,
         numReviews: 12
     },
@@ -92,7 +97,7 @@ const products = [
         price: 699,
         category: 'Home',
         stock: 60,
-        imageUrl: 'https://placehold.co/600x400?text=Water+Bottle',
+        imageFile: 'bottle.jpg',
         rating: 4.4,
         numReviews: 27
     },
@@ -102,19 +107,9 @@ const products = [
         price: 999,
         category: 'Home',
         stock: 22,
-        imageUrl: 'https://placehold.co/600x400?text=Desk+Lamp',
+        imageFile: 'lamp.jpg',
         rating: 4.0,
         numReviews: 9
-    },
-    {
-        name: 'Yoga Mat',
-        description: 'Non-slip mat for yoga and stretching.',
-        price: 1199,
-        category: 'Fitness',
-        stock: 25,
-        imageUrl: 'https://placehold.co/600x400?text=Yoga+Mat',
-        rating: 4.5,
-        numReviews: 21
     },
     {
         name: 'Running Shoes',
@@ -122,7 +117,7 @@ const products = [
         price: 2799,
         category: 'Fashion',
         stock: 18,
-        imageUrl: 'https://placehold.co/600x400?text=Running+Shoes',
+        imageFile: 'shoes.jpg',
         rating: 4.2,
         numReviews: 14
     },
@@ -132,52 +127,131 @@ const products = [
         price: 399,
         category: 'Home',
         stock: 50,
-        imageUrl: 'https://placehold.co/600x400?text=Coffee+Mug',
+        imageFile: 'coffee-mug.jpg',
         rating: 4.3,
         numReviews: 11
     }
 ];
 
+// Upload product images to Cloudinary
+const uploadProductImage = async (product) => {
+    const imagePath = path.join(
+        __dirname,
+        'product-images',
+        product.imageFile
+    );
+
+    if (!fs.existsSync(imagePath)) {
+        throw new Error(`Image not found: ${product.imageFile}`);
+    }
+
+    // Stable ID means the same Cloudinary asset is overwritten
+    // instead of creating a new asset on every seed run.
+    const publicId = `shopnest/products/${path.parse(product.imageFile).name}`;
+
+    const result = await cloudinary.uploader.upload(imagePath, {
+        public_id: publicId,
+        overwrite: true,
+        resource_type: 'image'
+    });
+
+    console.log(`Image uploaded: ${product.name}`);
+
+    return result.secure_url;
+};
+
+// Seed users without resetting existing passwords
+const seedUsers = async () => {
+    for (const user of users) {
+        const existingUser = await User.findOne({
+            email: user.email
+        });
+
+        if (existingUser) {
+            existingUser.name = user.name;
+            existingUser.role = user.role;
+
+            await existingUser.save();
+
+            console.log(`Existing user preserved: ${user.email}`);
+        } else {
+            const hashedPassword = await bcrypt.hash(
+                user.password,
+                10
+            );
+
+            await User.create({
+                ...user,
+                password: hashedPassword
+            });
+
+            console.log(`New user created: ${user.email}`);
+        }
+    }
+
+    console.log('User seeding completed.');
+};
+
+// Seed products
+const seedProducts = async () => {
+    for (const product of products) {
+        const imageUrl = await uploadProductImage(product);
+
+        const { imageFile, ...productData } = product;
+
+        await Product.updateOne(
+            { name: product.name },
+            {
+                $set: {
+                    ...productData,
+                    imageUrl
+                }
+            },
+            {
+                upsert: true,
+                runValidators: true
+            }
+        );
+
+        console.log(`Product updated: ${product.name}`);
+    }
+
+    console.log('Nine products seeded successfully.');
+};
+
 const seedDatabase = async () => {
     try {
-        console.log('Starting seed script...');
+        console.log('Starting ShopNest seed script...');
 
-        // Connect to MongoDB Atlas
+        // Verify all image files before connecting/uploading
+        for (const product of products) {
+            const imagePath = path.join(
+                __dirname,
+                'product-images',
+                product.imageFile
+            );
+
+            if (!fs.existsSync(imagePath)) {
+                throw new Error(
+                    `Missing image file: ${product.imageFile}`
+                );
+            }
+        }
+
         await connectDB();
 
-        // Hash passwords before storing users
-        for (const user of users) {
-            const hashedPassword = await bcrypt.hash(user.password, 10);
+        // Upload images and update products
+        await seedProducts();
 
-            await User.updateOne(
-                { email: user.email },
-                {
-                    $set: {
-                        ...user,
-                        password: hashedPassword
-                    }
-                },
-                { upsert: true, runValidators: true }
-            );
-        }
+        // Create missing users and preserve existing accounts
+        await seedUsers();
 
-        console.log('4 users seeded successfully.');
-
-        // Insert or update products without duplicating them
-        for (const product of products) {
-            await Product.updateOne(
-                { name: product.name },
-                { $set: product },
-                { upsert: true, runValidators: true }
-            );
-        }
-
-        console.log('10 products seeded successfully.');
-        console.log('Seed completed successfully!');
+        console.log('ShopNest database seeded successfully!');
 
     } catch (error) {
-        console.error('Seeding failed:', error.message);
+        console.error('Seeding failed:', error);
         process.exitCode = 1;
+
     } finally {
         await mongoose.disconnect().catch(() => {});
     }

@@ -1,56 +1,88 @@
-import { createSlice} from "@reduxjs/toolkit";
+
+import { createSlice } from "@reduxjs/toolkit";
+
+// Get the correct storage key for each visitor
+const getCartKey = (userId) => {
+    return userId ? `cartItems_${userId}` : 'guest_cartItems';
+};
+
+// Load cart from localStorage
+const loadCart = (userId) => {
+    try {
+        return JSON.parse(
+            localStorage.getItem(getCartKey(userId))
+        ) || [];
+    } catch {
+        return [];
+    }
+};
 
 const initialState = {
-      cartItems: JSON.parse(localStorage.getItem('cartItems')) || [],
-
-}
+    cartItems: loadCart(null),
+    userId: null
+};
 
 const cartSlice = createSlice({
-    name : 'cart',
-    initialState, 
+    name: 'cart',
+    initialState,
+
     reducers: {
-    addToCart: (state, action) => {
-      const item = action.payload;
 
-      const existItem = state.cartItems.find(
-        (x) => x._id === item._id
-      );
+        // Switch between guest and logged-in user carts
+        setCartUser: (state, action) => {
+            state.userId = action.payload || null;
+            state.cartItems = loadCart(state.userId);
+        },
 
-      if (existItem) {
-        state.cartItems = state.cartItems.map((x) =>
-          x._id === item._id ? item : x
-        );
-      } else {
-        state.cartItems = [...state.cartItems, item];
-      }
+        addToCart: (state, action) => {
+            const item = action.payload;
 
-      localStorage.setItem(
-        'cartItems',
-        JSON.stringify(state.cartItems)
-      );
-    },
+            const existItem = state.cartItems.find(
+                x => x._id === item._id
+            );
 
-    removeFromCart: (state, action) => {
-      const itemId = action.payload;
+            if (existItem) {
+                state.cartItems = state.cartItems.map(x =>
+                    x._id === item._id ? item : x
+                );
+            } else {
+                state.cartItems.push(item);
+            }
 
-      state.cartItems = state.cartItems.filter(
-        (x) => x._id !== itemId
-      );
+            localStorage.setItem(
+                getCartKey(state.userId),
+                JSON.stringify(state.cartItems)
+            );
+        },
 
-      localStorage.setItem(
-        'cartItems',
-        JSON.stringify(state.cartItems)
-      );
-    },
+        removeFromCart: (state, action) => {
+            const itemId = action.payload;
 
-    clearCart: (state) => {
-      state.cartItems = [];
-      localStorage.removeItem('cartItems');
-    },
-  },
+            state.cartItems = state.cartItems.filter(
+                x => x._id !== itemId
+            );
+
+            localStorage.setItem(
+                getCartKey(state.userId),
+                JSON.stringify(state.cartItems)
+            );
+        },
+
+        clearCart: (state) => {
+            state.cartItems = [];
+
+            localStorage.removeItem(
+                getCartKey(state.userId)
+            );
+        }
+    }
 });
 
-export const { addToCart, removeFromCart, clearCart } =
-  cartSlice.actions;
+export const {
+    addToCart,
+    removeFromCart,
+    clearCart,
+    setCartUser
+} = cartSlice.actions;
 
 export const cartReducer = cartSlice.reducer;

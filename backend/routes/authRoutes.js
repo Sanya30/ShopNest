@@ -1,12 +1,28 @@
+
 const express = require('express');
-const router = express.Router(); 
-const {registerUser,loginUser,getUsers} = require('../controllers/authController'); 
-const {protect} = require('../middleware/authMiddleware'); 
-const {admin} = require('../middleware/adminMiddleware'); 
+const router = express.Router();
 
-router.post('/register',registerUser);
-router.post('/login',loginUser);
-router.get('/user',protect,admin, getUsers); //protect and admin are middlewares 
+const {
+    registerUser,
+    verifyOTP,
+    loginUser,
+    getUsers,
+    forgotPassword,
+    verifyResetOTP,
+    resetPassword
+} = require('../controllers/authController');
 
+const { protect } = require('../middleware/authMiddleware');
+const { admin } = require('../middleware/adminMiddleware');
 
-module.exports = router; 
+router.post('/register', registerUser);
+router.post('/verify-otp', verifyOTP);
+router.post('/login', loginUser);
+
+router.get('/user', protect, admin, getUsers);
+
+router.post('/forgot-password', forgotPassword);
+router.post('/verify-reset-otp', verifyResetOTP);
+router.post('/reset-password', resetPassword);
+
+module.exports = router;
