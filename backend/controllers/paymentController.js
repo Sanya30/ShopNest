@@ -2,7 +2,7 @@
 const Razorpay = require('razorpay');
 const crypto = require('crypto');
 
-const Product = require('../model/Product');
+const Product = require('../model/product.js');
 const Payment = require('../model/Payment');
 
 // Create Razorpay instance
