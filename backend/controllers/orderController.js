@@ -1,6 +1,6 @@
 
 const Orders = require('../model/order.js');
-const Product = require('../model/Product.js');
+const Product = require('../model/product.js');
 const Payment = require('../model/Payment.js');
 const sendEmail = require('../utils/sendEmail.js');
 
