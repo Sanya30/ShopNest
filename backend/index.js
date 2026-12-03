@@ -11,7 +11,10 @@ const app = express();
 
 // Middleware
 app.use(cors({
-  origin: ['http://localhost:3000'],
+  origin: [
+    'http://localhost:3000',
+    process.env.FRONTEND_URL
+  ].filter(Boolean),
   credentials: true
 }));
 
@@ -25,10 +28,19 @@ app.use('/api/orders', require('./routes/orderRoutes'));
 app.use('/api/payment', require('./routes/paymentRoutes'));
 app.use('/api/analytics', require('./routes/analyticsRoutes.js'));
 
-// Serve frontend in production
+// Serve frontend in production only if build exists
 if (process.env.NODE_ENV === 'production') {
 
-  app.use(express.static(path.join(__dirname, '../frontend/build')));
+  const frontendPath = path.join(__dirname, '../frontend/build');
+
+  app.use(express.static(frontendPath));
+
+  // Root route
+  app.get('/', (req, res) => {
+    res.json({
+      message: 'ShopNest API is running successfully'
+    });
+  });
 
   // Handle unknown API routes
   app.use((req, res, next) => {
@@ -38,10 +50,10 @@ if (process.env.NODE_ENV === 'production') {
       });
     }
 
-    // Serve React frontend
-    res.sendFile(
-      path.resolve(__dirname, '../frontend/build/index.html')
-    );
+    // Frontend is deployed separately
+    return res.status(404).json({
+      message: 'Frontend is deployed separately'
+    });
   });
 
 } else {
@@ -52,17 +64,20 @@ if (process.env.NODE_ENV === 'production') {
 
 }
 
+// Server and Database Connection
 const PORT = process.env.PORT || 5055;
 
 connectDB()
   .then(() => {
-    const server = app.listen(PORT, '127.0.0.1', () => {
+
+    const server = app.listen(PORT, '0.0.0.0', () => {
       console.log('ShopNest running at:', server.address());
     });
 
     server.on('error', (error) => {
       console.error('Server error:', error);
     });
+
   })
   .catch((error) => {
     console.error('Database connection failed:', error.message);
